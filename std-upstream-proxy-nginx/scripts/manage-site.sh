@@ -103,6 +103,24 @@ then
         ;;
         site-archive)    archiveSite $1
         ;;
+        waf-enable)
+            if test -z "$3"
+            then
+                echo "Usage: $0 <domain.tld> waf-enable <provider> [--mode=enforce|realip] [--dry-run]" >>/dev/stderr
+                exit 1
+            fi
+            SITE_ARG="$1"
+            shift 2
+            $WEB_PATH/scripts/manage-waf.sh enable "$SITE_ARG" "$@"
+        ;;
+        waf-disable)
+            SITE_ARG="$1"
+            shift 2
+            $WEB_PATH/scripts/manage-waf.sh disable "$SITE_ARG" "$@"
+        ;;
+        waf-status)
+            $WEB_PATH/scripts/manage-waf.sh status "$1"
+        ;;
         *)
             echo "Unknown action specified." >>/dev/stderr
             echo
@@ -118,6 +136,10 @@ else
     echo "                       site-disable           disables the site, but leaves everything intact"
     echo "                       site-delete            deletes the site"
     echo "                       site-archive           archives and then deletes the site"
+    echo "                       waf-enable <provider> [--mode=enforce|realip] [--dry-run]"
+    echo "                                              enable WAF protection (injects waf.conf hook into existing sites)"
+    echo "                       waf-disable            disable WAF protection for the site"
+    echo "                       waf-status             show current WAF configuration status for the site"
 fi
 echo
 

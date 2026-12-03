@@ -13,6 +13,9 @@
 
 ### Redirect alias domains
 server {
+    ### WAF protection (managed by manage-site.sh waf-enable / waf-disable)
+    include                     /home/sites/SITE_NAME/conf/nginx/waf.conf;
+
     server_name                 *.SITE_NAME;
 
     ### Use this for multiple alias domains
@@ -28,6 +31,9 @@ server {
 
 ### Redirect all non-encrypted to encrypted
 server {
+    ### WAF protection (managed by manage-site.sh waf-enable / waf-disable)
+    include                     /home/sites/SITE_NAME/conf/nginx/waf.conf;
+
     server_name                 SITE_NAME;
     listen                      *:80;
     error_log                   /home/sites/SITE_NAME/pub/log/error.log warn;
@@ -36,6 +42,9 @@ server {
 
 ### Server block (aka. virtualhost)
 server {
+    ### WAF protection (managed by manage-site.sh waf-enable / waf-disable)
+    include                     /home/sites/SITE_NAME/conf/nginx/waf.conf;
+
     server_name                 SITE_NAME;
     listen                      *:443 ssl http2; # NOSSL-CHANGE
 

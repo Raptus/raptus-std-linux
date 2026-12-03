@@ -120,6 +120,23 @@ systemctl start php-fpm_<domain>.service
 
 Adds a second PHP-FPM pool running as the `nginx` user (instead of the site owner). Useful when Nginx needs to execute PHP directly (e.g. phpMyAdmin on the admin site).
 
+#### waf-enable &lt;provider&gt; [--mode=enforce|realip] [--dry-run]
+
+Enables WAF protection for a site (supported providers: `wedos`, `sucuri`):
+- **New sites** already include `/home/sites/<domain>/conf/nginx/waf.conf` in every `server {}` block.
+- **Existing/legacy sites** without that include get a one-time brace-aware injection into every `server {}` block of `/home/sites/<domain>/conf/nginx.conf` (creating a timestamped `.pre-waf.*` backup and rolling back automatically if `nginx -t` fails).
+- `--mode=realip` restores real client IPs without blocking (recommended first step when onboarding a live site).
+- `--mode=enforce` (default) restores real client IPs and returns `403` for non-WAF / non-bypass traffic.
+- `--dry-run` prints the proposed diff without modifying files.
+
+#### waf-disable [--dry-run]
+
+Disables WAF protection for the site by resetting `/home/sites/<domain>/conf/nginx/waf.conf` to an empty placeholder (leaving the `include` hook intact for instant re-enabling).
+
+#### waf-status
+
+Displays whether server-wide `/etc/nginx/waf/` is initialized, whether the site's `nginx.conf` has the `waf.conf` hook, and the active WAF provider/mode.
+
 ## Database Management
 
 ### Create a MariaDB Database

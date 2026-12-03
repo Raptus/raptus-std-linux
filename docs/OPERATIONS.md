@@ -172,7 +172,33 @@ $MANAGE example.com php-enable           # Start PHP-FPM pool
 $MANAGE example.com php-disable          # Stop PHP-FPM pool
 $MANAGE example.com php-set php84        # Switch to a given PHP version
 $MANAGE example.com php-enable-nginx-pool  # Add separate FPM pool as nginx user
+
+$MANAGE example.com waf-status             # Show WAF status for site
+$MANAGE example.com waf-enable wedos --mode=realip --dry-run  # Preview injection
+$MANAGE example.com waf-enable wedos --mode=realip            # Restore real IPs only
+$MANAGE example.com waf-enable wedos --mode=enforce           # Block non-WAF traffic (403)
+$MANAGE example.com waf-disable            # Disable WAF for site
 ```
+
+### WAF IP Allowlists (Wedos / Sucuri)
+
+WAF IP lists are managed **globally per server** under `/etc/nginx/waf/` by `update-waf-ips.sh` (automatically initialized during new server setup, with a cron job at `/etc/cron.d/update-waf-ips` refreshing every 2 hours and only reloading Nginx when IPs change).
+
+On **existing servers**:
+
+1. Update `/root/scripts/rsl` (servers provisioned before the GitHub migration still point to Bitbucket):
+   ```shell
+   cd /root/scripts/rsl
+   git remote set-url origin https://github.com/Raptus/raptus-std-linux.git
+   git pull --autostash
+   ```
+
+2. Initialize the global WAF configs once before enabling per-site WAF:
+   ```shell
+   /root/scripts/rsl/std-webserver-nginx/scripts/update-waf-ips.sh --init
+   ```
+
+This creates `/etc/nginx/waf/` (including `bypass-ips.conf` from `OUR_IPS` in `/root/.rslcfg` and a manually editable `static-ips.conf`), appends `include /etc/nginx/waf/geo.conf;` to `/etc/nginx/conf.d/global-maps.conf`, and installs the cron job. Then enable WAF per site using `manage-site.sh <domain> waf-enable <provider>`.
 
 After switching PHP versions, the FPM pool must be stopped and started (not restarted):
 ```shell

@@ -73,6 +73,15 @@ function updateConfig()
             cp $TEMPLPATH/nginx-rewrites.conf $CONFDIR/
         fi
 
+        mkdir -p $CONFDIR/nginx
+        if ! test -f $CONFDIR/nginx/waf.conf
+        then
+            cat > $CONFDIR/nginx/waf.conf <<'EOF'
+# WAF protection is disabled for this site.
+# Enable via: manage-site.sh <domain> waf-enable <provider> [--mode=enforce|realip]
+EOF
+        fi
+
         chown $uid:nginx /home/sites/$site
         $PRX_PATH/scripts/reset-access-rights.sh $site >> $LOGFILE
 

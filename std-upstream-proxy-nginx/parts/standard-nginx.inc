@@ -39,4 +39,7 @@ openssl dhparam -dsaparam -out /etc/nginx/dhparam.pem 4096 >> $LOGFILE 2>&1
 systemctl enable nginx.service >> $LOGFILE 2>&1
 systemctl start nginx.service >> $LOGFILE 2>&1
 
+# Initialize global WAF IP allowlists (/etc/nginx/waf/) and cron updater
+$PRX_PATH/scripts/update-waf-ips.sh --init >> $LOGFILE 2>&1 || true
+
 # eof
