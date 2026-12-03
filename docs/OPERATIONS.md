@@ -184,10 +184,19 @@ $MANAGE example.com waf-disable            # Disable WAF for site
 
 WAF IP lists are managed **globally per server** under `/etc/nginx/waf/` by `update-waf-ips.sh` (automatically initialized during new server setup, with a cron job at `/etc/cron.d/update-waf-ips` refreshing every 2 hours and only reloading Nginx when IPs change).
 
-On **existing servers**, initialize the global WAF configs once before enabling per-site WAF:
-```shell
-/root/scripts/rsl/std-webserver-nginx/scripts/update-waf-ips.sh --init
-```
+On **existing servers**:
+
+1. Update `/root/scripts/rsl` (servers provisioned before the GitHub migration still point to Bitbucket):
+   ```shell
+   cd /root/scripts/rsl
+   git remote set-url origin https://github.com/Raptus/raptus-std-linux.git
+   git pull --autostash
+   ```
+
+2. Initialize the global WAF configs once before enabling per-site WAF:
+   ```shell
+   /root/scripts/rsl/std-webserver-nginx/scripts/update-waf-ips.sh --init
+   ```
 
 This creates `/etc/nginx/waf/` (including `bypass-ips.conf` from `OUR_IPS` in `/root/.rslcfg` and a manually editable `static-ips.conf`), appends `include /etc/nginx/waf/geo.conf;` to `/etc/nginx/conf.d/global-maps.conf`, and installs the cron job. Then enable WAF per site using `manage-site.sh <domain> waf-enable <provider>`.
 
