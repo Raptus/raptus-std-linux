@@ -96,6 +96,15 @@ do
     fi
 done
 
+# Daily renewal, independent of how certbot was installed (dnf or snap).
+# Nginx reload is handled by the deploy hook above.
+if test -z "`grep 'certbot renew' /etc/crontab`"
+then
+    echo "" >> /etc/crontab
+    echo "### Certbot" >> /etc/crontab
+    echo "00    23   * * *   root    certbot renew -q >> /var/log/certbot.log 2>&1" >> /etc/crontab
+fi
+
 systemctl reload nginx
 echo "Certificate for ${DOMAINS[*]} installed."
 
