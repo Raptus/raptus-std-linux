@@ -59,14 +59,14 @@ then
     exit 4
 fi
 
-# Backup existing files (e.g. old certificate)
+# Backup existing files and symlinks (e.g. self-signed cert from create-site.sh)
 mkdir -p "$SSLDIR"
-BACKUP_SUFFIX=".bak-$(date +%Y%m%d-%H%M%S)"
+BACKUP_SUFFIX=".bak-`date +%Y%m%d-%H%M%S`"
 for f in package.pem private.key
 do
-    if test -f "$SSLDIR/$f" && ! test -L "$SSLDIR/$f"
+    if test -e "$SSLDIR/$f" || test -L "$SSLDIR/$f"
     then
-        mv "$SSLDIR/$f" "$SSLDIR/$f$BACKUP_SUFFIX"
+        cp -P "$SSLDIR/$f" "$SSLDIR/$f$BACKUP_SUFFIX"
     fi
 done
 
@@ -78,7 +78,7 @@ then
     echo "Nginx configuration is not ok. Restoring previous files. See $LOGFILE" >&2
     for f in package.pem private.key
     do
-        if test -f "$SSLDIR/$f$BACKUP_SUFFIX"
+        if test -e "$SSLDIR/$f$BACKUP_SUFFIX" || test -L "$SSLDIR/$f$BACKUP_SUFFIX"
         then
             rm -f "$SSLDIR/$f"
             mv "$SSLDIR/$f$BACKUP_SUFFIX" "$SSLDIR/$f"
@@ -86,6 +86,15 @@ then
     done
     exit 5
 fi
+
+# Symlink backups hold no data, keep only backups of regular files
+for f in package.pem private.key
+do
+    if test -L "$SSLDIR/$f$BACKUP_SUFFIX"
+    then
+        rm -f "$SSLDIR/$f$BACKUP_SUFFIX"
+    fi
+done
 
 systemctl reload nginx
 echo "Certificate for ${DOMAINS[*]} installed."
